@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualys VMDR - Technical Reference Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  /* ============================= TOKENS ============================= */
+  :root{
+    --ink:            #17202b;
+    --ink-soft:       #46536308;
+    --body:           #2b3746;
+    --muted:          #6b7787;
+    --faint:          #99a3b0;
+
+    --navy:           #0f2a44;
+    --navy-deep:      #0a1c30;
+    --steel:          #3d6d94;
+    --steel-pale:     #eaf1f6;
+    --steel-line:     #c7d9e5;
+
+    --amber:          #a8710a;
+    --amber-bg:        #fdf3df;
+    --amber-line:     #e9c576;
+
+    --sage:           #3f7a52;
+    --sage-bg:        #eaf5ee;
+    --sage-line:      #a9d3b6;
+
+    --rose:           #9c4a4a;
+    --rose-bg:        #f9ecec;
+    --rose-line:      #dcb2b2;
+
+    --paper:          #fbfaf7;
+    --card:           #ffffff;
+    --line:           #e3e0d8;
+
+    --radius:         3px;
+    --serif-num:      "Space Grotesk", sans-serif;
+    --sans:           "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono:           "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --max:            860px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin: 0;
+    background: var(--paper);
+    color: var(--body);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection{ background: var(--steel-pale); color: var(--navy); }
+
+  a{ color: var(--steel); text-decoration-color: var(--steel-line); text-underline-offset: 2px; }
+  a:hover{ color: var(--navy); text-decoration-color: var(--navy); }
+
+  code{
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: #f0ede4;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.05em 0.4em;
+    color: #6b3f10;
+  }
+
+  /* ============================= MASTHEAD ============================= */
+
+  .masthead{
+    background: linear-gradient(155deg, var(--navy-deep) 0%, var(--navy) 62%, #163c5e 100%);
+    color: #f4f7fa;
+    padding: 4.5rem 1.5rem 3.4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .masthead::before{
+    /* faint schematic grid, evokes a network/scan diagram without being loud */
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 90% 90% at 70% 20%, black 10%, transparent 70%);
+  }
+  .masthead-inner{
+    max-width: var(--max);
+    margin: 0 auto;
+    position: relative;
+  }
+  .kicker{
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8fb3cf;
+    margin: 0 0 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .kicker::before{
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #6fd08a;
+    box-shadow: 0 0 0 3px rgba(111,208,138,0.18);
+    flex: none;
+  }
+  h1.doc-title{
+    font-family: var(--serif-num);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 4.4vw, 2.7rem);
+    line-height: 1.14;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.7rem;
+    color: #ffffff;
+  }
+  .doc-sub{
+    font-size: 1.05rem;
+    color: #c3d3e0;
+    margin: 0 0 1.9rem;
+    max-width: 40em;
+  }
+  .rev-note{
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-left: 3px solid #6fd08a;
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    font-size: 0.93rem;
+    color: #d7e2ea;
+    max-width: 46em;
+  }
+  .rev-note b{ color: #eef4f8; }
+
+  /* ============================= LAYOUT ============================= */
+
+  .wrap{
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  /* Contents */
+  nav.toc{
+    margin: -1.6rem auto 3.2rem;
+    max-width: var(--max);
+    padding: 0 1.5rem;
+  }
+  .toc-card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 14px 34px -22px rgba(15,42,68,0.35);
+    padding: 1.6rem 1.8rem 1.8rem;
+  }
+  .toc-card h2{
+    font-family: var(--serif-num);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 1rem;
+    font-weight: 600;
+  }
+  .toc-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.15rem 2rem;
+    list-style: none;
+    padding: 0; margin: 0;
+  }
+  .toc-grid li{ border-bottom: 1px dashed var(--line); }
+  .toc-grid a{
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.55rem 0;
+    color: var(--body);
+    text-decoration: none;
+    font-size: 0.94rem;
+  }
+  .toc-grid a:hover{ color: var(--navy); }
+  .toc-grid a:hover .toc-num{ background: var(--navy); color: #fff; }
+  .toc-num{
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--steel);
+    background: var(--steel-pale);
+    border-radius: 3px;
+    width: 1.6rem; height: 1.6rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  @media (max-width: 640px){ .toc-grid{ grid-template-columns: 1fr; } }
+
+  /* ============================= SECTIONS ============================= */
+
+  section.topic{
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .section-head{
+    display: flex;
+    align-items: baseline;
+    gap: 1.1rem;
+    padding: 3.2rem 0 1.3rem;
+    border-bottom: 2px solid var(--navy);
+    margin-bottom: 1.6rem;
+  }
+  .section-head .num{
+    font-family: var(--serif-num);
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--steel);
+    line-height: 1;
+  }
+  .section-head h2{
+    font-family: var(--serif-num);
+    font-weight: 600;
+    font-size: clamp(1.28rem, 2.6vw, 1.55rem);
+    color: var(--navy);
+    margin: 0;
+    letter-spacing: -0.005em;
+  }
+
+  p{ margin: 0 0 1rem; }
+  .lede{ font-size: 1.02rem; color: var(--body); }
+
+  h3.subhead{
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--navy);
+    margin: 1.6rem 0 0.7rem;
+  }
+
+  /* ---- clean bullet lists ---- */
+  ul.list{
+    margin: 0 0 1.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  ul.list > li{
+    position: relative;
+    padding: 0 0 0.85rem 1.5rem;
+    margin: 0;
+  }
+  ul.list > li::before{
+    content: "";
+    position: absolute;
+    left: 0.15rem; top: 0.62em;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--steel);
+  }
+  ul.list > li:last-child{ padding-bottom: 0; }
+  ul.list.tight > li{ padding-bottom: 0.55rem; }
+  ul.list b{ color: var(--navy); }
+
+  /* ---- data tables ---- */
+  .table-scroll{ overflow-x: auto; margin: 0 0 1.4rem; border-radius: 6px; border: 1px solid var(--line); }
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    background: var(--card);
+  }
+  thead th{
+    background: var(--navy);
+    color: #eef3f7;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+  }
+  tbody td{
+    padding: 0.72rem 1rem;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--body);
+  }
+  tbody tr:nth-child(even){ background: #f7f6f1; }
+  tbody td:first-child{ font-weight: 600; color: var(--navy); white-space: nowrap; }
+
+  /* ---- callout blocks ---- */
+  .callout{
+    border-radius: 6px;
+    padding: 1.1rem 1.35rem;
+    margin: 0 0 1.4rem;
+    border: 1px solid;
+    font-size: 0.95rem;
+  }
+  .callout .label{
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+  }
+  .callout p{ margin: 0 0 0.6rem; }
+  .callout p:last-child{ margin-bottom: 0; }
+
+  .callout.exam{ background: var(--amber-bg); border-color: var(--amber-line); color: #5a3d0a; }
+  .callout.exam .label{ color: var(--amber); }
+
+  .callout.deep{ background: #f2f5f8; border-color: var(--steel-line); color: #253242; }
+  .callout.deep .label{ color: var(--steel); }
+  .callout.deep ul.list > li::before{ background: var(--steel); }
+
+  .callout.added{ background: #fdf9ee; border: 1px dashed #d8bd77; color: #4a3c14; }
+  .callout.added .label{ color: #8a6a12; }
+
+  .callout.note{ background: var(--steel-pale); border-color: var(--steel-line); color: #1c3446; }
+  .callout.note .label{ color: var(--steel); }
+
+  /* ---- resources ---- */
+  .resources{
+    background: var(--sage-bg);
+    border: 1px solid var(--sage-line);
+    border-radius: 6px;
+    padding: 1.2rem 1.4rem 1.3rem;
+    margin: 0 0 2.2rem;
+  }
+  .resources .label{
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+    display: block;
+  }
+  .res-item{ margin: 0 0 0.85rem; }
+  .res-item:last-child{ margin-bottom: 0; }
+  .res-item a{
+    font-weight: 600;
+    color: #2a5c3b;
+    font-size: 0.95rem;
+    text-decoration-color: #a9d3b6;
+  }
+  .res-item a:hover{ color: var(--navy); }
+  .res-item .note{
+    font-size: 0.85rem;
+    color: #4f6c58;
+    margin-top: 0.2rem;
+    line-height: 1.5;
+  }
+  .res-item .badge{
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.1rem 0.45rem;
+    border-radius: 3px;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+  .badge.video{ background: #dfeeea; color: #276149; }
+  .badge.doc{ background: #e4ecf4; color: #2c527d; }
+  .badge.blog{ background: #f0e6d8; color: #7a5322; }
+
+  /* ---- diagram strip (sensors / workflow / decommission / unified view) ---- */
+  .strip{
+    display: grid;
+    gap: 0.9rem;
+    margin: 0 0 1.5rem;
+  }
+  .strip.cols-4{ grid-template-columns: repeat(4, 1fr); }
+  .strip.cols-3{ grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 700px){
+    .strip.cols-4, .strip.cols-3{ grid-template-columns: 1fr; }
+  }
+  .strip-card{
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    padding: 1rem 1.1rem;
+    text-align: center;
+  }
+  .strip-card .step{
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  .strip-card .title{
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.98rem;
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+  .strip-card .sub{ font-size: 0.83rem; color: var(--muted); }
+  .strip-card.accent-navy{ background: var(--navy); border-color: var(--navy); }
+  .strip-card.accent-navy .step{ color: #8fb3cf; }
+  .strip-card.accent-navy .title{ color: #fff; }
+  .strip-card.accent-navy .sub{ color: #c3d3e0; }
+  .strip-card.accent-rose{ background: var(--rose-bg); border-color: var(--rose-line); }
+  .strip-card.accent-rose .title{ color: #7a3535; }
+  .strip-card.accent-amber{ background: var(--amber-bg); border-color: var(--amber-line); }
+  .strip-card.accent-amber .title{ color: #7a5308; }
+  .strip-card.accent-sage{ background: var(--sage-bg); border-color: var(--sage-line); }
+  .strip-card.accent-sage .title{ color: #2a5c3b; }
+
+  .flow-arrow{
+    display: flex; align-items: center; justify-content: center;
+    color: var(--faint); font-size: 1.3rem;
+  }
+
+  /* formula block */
+  .formula{
+    background: var(--sage-bg);
+    border: 1px solid var(--sage-line);
+    border-radius: 6px;
+    text-align: center;
+    padding: 1.1rem 1rem;
+    font-family: var(--serif-num);
+    font-weight: 600;
+    color: #2a5c3b;
+    font-size: 1.05rem;
+    margin: 0 0 1.4rem;
+    letter-spacing: -0.01em;
+  }
+
+  /* section divider tail */
+  .tail-space{ height: 0.5rem; }
+
+  /* footer */
+  footer{
+    max-width: var(--max);
+    margin: 3rem auto 0;
+    padding: 1.6rem 1.5rem 3.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  /* back to top */
+  .totop{
+    position: fixed;
+    right: 1.6rem; bottom: 1.6rem;
+    background: var(--navy);
+    color: #fff;
+    width: 2.5rem; height: 2.5rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    font-size: 1rem;
+    box-shadow: 0 10px 24px -8px rgba(15,42,68,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    transform: translateY(6px);
+  }
+  .totop.show{ opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+  @media print{
+    .totop{ display: none; }
+    .masthead{ background: var(--navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <h1 class="doc-title">Qualys VMDR<br>Technical Reference Guide</h1>
+    <p class="doc-sub">Sensors, asset management, prioritization &amp; remediation concepts - expanded edition with verified links and deeper explanations.</p>
+    <div class="rev-note">
+      <b>About Qualys VMDR:</b> Qualys VMDR (Vulnerability Management, Detection and Response) is a
+      cloud-based platform that unifies asset discovery, vulnerability scanning, risk-based prioritization,
+      and patch remediation into a single continuous workflow. It's one of the most widely deployed
+      vulnerability management platforms in enterprise and MSSP environments, and understanding its
+      sensor architecture, asset tracking model, and risk scoring (TruRisk) is core knowledge for anyone
+      working in vulnerability management or SOC operations.
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-card">
+    <h2>Contents</h2>
+    <ul class="toc-grid">
+      <li><a href="#s1"><span class="toc-num">01</span> Sensor Types &amp; Deployment Perspective</a></li>
+      <li><a href="#s2"><span class="toc-num">02</span> Asset Tracking Methods</a></li>
+      <li><a href="#s3"><span class="toc-num">03</span> Asset Organization: Tags vs. Groups</a></li>
+      <li><a href="#s4"><span class="toc-num">04</span> Qualys TruRisk</a></li>
+      <li><a href="#s5"><span class="toc-num">05</span> Scan Accuracy &amp; Authentication</a></li>
+      <li><a href="#s6"><span class="toc-num">06</span> VMDR Remediation Workflow</a></li>
+      <li><a href="#s7"><span class="toc-num">07</span> Role-Based Access Control</a></li>
+      <li><a href="#s8"><span class="toc-num">08</span> Asset Decommissioning &amp; Hygiene</a></li>
+      <li><a href="#s9"><span class="toc-num">09</span> Unified View</a></li>
+      <li><a href="#s10"><span class="toc-num">10</span> Host “Dead” Status Troubleshooting</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============================================================ 1 -->
+<section class="topic" id="s1">
+  <div class="section-head"><span class="num">01</span><h2>Sensor Types &amp; Deployment Perspective</h2></div>
+
+  <p class="lede">Qualys collects vulnerability data through multiple sensor types, each suited to a
+  different network position and asset type. The single most important distinction is
+  <b>perspective</b>: whether the sensor looks at the asset from the outside (remote) or from the
+  inside (local).</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Sensor</th><th>Perspective</th><th>Best fit / use case</th></tr></thead>
+      <tbody>
+        <tr><td>Scanner Appliance<br>(Virtual / Hardware)</td><td>Remote / network</td><td>Active scanning on a LAN; requires network reachability to the target</td></tr>
+        <tr><td>Cloud Agent</td><td>Local (thin service on host OS)</td><td>Remote/mobile laptops, unstable IPs, private cloud IPs; cannot perform remote/open-port checks</td></tr>
+        <tr><td>Passive Sensor</td><td>Network traffic monitoring</td><td>Discovering unmanaged/rogue devices; closing blind spots (pairs with CSAM)</td></tr>
+        <tr><td>Cloud Connector</td><td>Cloud provider API</td><td>Discovers cloud assets via AWS/Azure/GCP metadata - no scan traffic needed</td></tr>
+        <tr><td>Out-of-Band Sensor</td><td>Disconnected / offline</td><td>Assets that connect to the network infrequently</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout exam">
+    <span class="label">Key exam point</span>
+    <p>Cloud Agent cannot create network connections back onto its own open ports (no remote perspective).
+    For full coverage, supplement Agent data with scans covering “Remote Only” discovery-method QIDs.</p>
+  </div>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>Every sensor has a vantage point, and that vantage point defines what it can and cannot see:</p>
+    <ul class="list">
+      <li><b>Scanner Appliance (remote)</b> sends probes to a target's IP/ports - like knocking on every
+      door of a building from outside and noting which ones answer. Excellent for finding what's exposed
+      to the network, but requires the target to be reachable and responsive.</li>
+      <li><b>Cloud Agent (local)</b> installs inside the host and reads the OS directly (installed packages,
+      patch levels, registry). Because it never leaves the host, it has zero visibility into port-based /
+      network-exploitable checks - this is why agent-only coverage is structurally incomplete for certain
+      QID types.</li>
+      <li><b>Passive Sensor</b> doesn't scan at all - it listens to network traffic like a wiretap and infers
+      what devices exist. Its strength is finding devices you didn't know existed, since it doesn't need to
+      target an IP; it just watches what's talking on the wire.</li>
+      <li><b>Cloud Connector</b> doesn't touch the asset at all - it queries the cloud provider's
+      control-plane API to pull an inventory of what's provisioned. Good for discovery/inventory, not
+      vulnerability detection itself.</li>
+      <li><b>Out-of-Band Sensor</b> is built for assets that connect infrequently - it queues/caches
+      assessment so it can catch up when the asset reappears.</li>
+    </ul>
+    <p><b>Practical takeaway:</b> a mature VMDR deployment layers sensors - Passive/Connector for discovery
+    (find everything), Scanner for network-facing depth, Agent for local/mobile depth. No single sensor
+    delivers full coverage alone.</p>
+  </div>
+
+  <div class="callout added">
+    <span class="label">Added in this revision</span>
+    <p>The practical follow-on question is always “now that I have both Scanner and Agent data on some
+    assets, how do I stop them from showing up as two separate records?” That's exactly what
+    <b>Unified View / Agent Correlation ID</b> solves - see Section 9, and the resource link below, which
+    documents the actual merging mechanism the original broken video was meant to cover.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading &amp; video</span>
+    <div class="res-item">
+      <span class="badge video">Video</span>
+      <a href="https://www.youtube.com/watch?v=740nGAtzXC0" target="_blank" rel="noopener">Qualys VMDR® Deep-Dive Demo (official)</a>
+      <div class="note">Full walkthrough of sensors, discovery, and the end-to-end VMDR workflow, presented by Qualys's Chief Product Officer.</div>
+    </div>
+    <div class="res-item">
+      <span class="badge blog">Blog</span>
+      <a href="https://blog.qualys.com/product-tech/2021/01/21/unified-vulnerability-view-of-unauthenticated-and-agent-scans" target="_blank" rel="noopener">Unified Vulnerability View of Unauthenticated and Agent Scans</a>
+      <div class="note">Replaces the broken “scan merging” video reference - the real, current explanation of how scanner and Agent data get correlated and merged into one asset record.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="topic" id="s2">
+  <div class="section-head"><span class="num">02</span><h2>Asset Tracking Methods</h2></div>
+
+  <ul class="list">
+    <li><b>IP-tracked</b> - asset identity tied to a static/fixed IP address. Best for servers with
+    unchanging addressing.</li>
+    <li><b>DNS-tracked / NetBIOS-tracked</b> - identity tied to a hostname; used when IPs are dynamic
+    (e.g., DHCP) and a stable identifier is needed.</li>
+    <li><b>Agent-tracked</b> - identity tied to the installed Cloud Agent instance; ideal for mobile/remote
+    devices with no fixed network presence.</li>
+  </ul>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>Tracking method answers a specific question: how does Qualys recognize this is the same asset across
+    multiple scans over time?</p>
+    <ul class="list">
+      <li><b>IP-tracked</b> essentially says “this IP = this asset.” It's fragile if IPs get reassigned
+      (DHCP), because a new device landing on that IP could be conflated with the old asset's history -
+      this is precisely why decommissioning hygiene (Section 8) matters.</li>
+      <li><b>DNS/NetBIOS-tracked</b> says “this hostname = this asset,” regardless of IP changes - more
+      resilient in DHCP environments.</li>
+      <li><b>Agent-tracked</b> ties identity to the Agent's unique installation ID, not network location at
+      all - so it survives IP changes, network moves, even leaving the corporate network entirely.</li>
+    </ul>
+    <p>Choosing the right tracking method up front prevents duplicate or merged asset records later.</p>
+  </div>
+
+  <div class="callout added">
+    <span class="label">Added in this revision</span>
+    <p>If an asset is reassigned a different tracking method mid-life (e.g., moved from IP-tracked to
+    Agent-tracked after Agent install), Qualys does not automatically merge the old and new history - that
+    merge is exactly what Unified View / Agentless Tracking handles (Section 9). Tracking method is about
+    identity going forward; merging is about reconciling identity after the fact.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading</span>
+    <div class="res-item">
+      <span class="badge doc">Docs</span>
+      <a href="https://docs.qualys.com/en/vm/latest/host_assets/tags_asset_tagging.htm" target="_blank" rel="noopener">Get Started with Asset Tagging</a>
+      <div class="note">Official Qualys documentation covering how tracking method interacts with tagging and asset identity in practice.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="topic" id="s3">
+  <div class="section-head"><span class="num">03</span><h2>Asset Organization: Tags vs. Asset Groups</h2></div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Asset Tags</th><th>Asset Groups</th></tr></thead>
+      <tbody>
+        <tr><td>Dynamic, QQL rule-based</td><td>Manual / static grouping</td></tr>
+        <tr><td>Supports Cloud Agent assets</td><td>Scannable (network) assets only</td></tr>
+        <tr><td>Criticality Score inherits parent → child</td><td>No Cloud Agent asset support</td></tr>
+        <tr><td>Used for dashboard scoping</td><td>Cannot be defined via QQL</td></tr>
+        <tr><td>-</td><td>Assign owner per group</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout exam">
+    <span class="label">Key exam point</span>
+    <p>Child tags do not inherit general rule attributes/properties from parent tags - except
+    <b>Asset Criticality Score</b>, which is specifically inherited down the tag hierarchy.</p>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Recommended practice</span>
+    <p>For scan targeting, use <i>Dynamic – IP Address in Range(s)</i> tags, since they map reliably to
+    actual network-reachable scan targets.</p>
+  </div>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>Think of it as a rules engine (Tags) versus a static folder system (Asset Groups).</p>
+    <ul class="list">
+      <li><b>Asset Groups</b> are like manually curated folders - you decide who's in, and nobody updates
+      automatically. This is the legacy mechanism: scannable-assets-only (no Agent asset support), and it
+      cannot be built with dynamic query logic.</li>
+      <li><b>Asset Tags</b> are built on <b>QQL</b> (Qualys Query Language). You write a rule such as
+      <code>ip:[10.0.0.0/24]</code> or <code>os:"Windows Server"</code>, and Qualys continuously auto-assigns
+      or unassigns the tag as assets match or stop matching the rule. This is why tags scale far better in
+      dynamic environments like cloud and DHCP, where asset churn is constant.</li>
+    </ul>
+    <p>The inheritance nuance (a common trip-up point): tags are generally independent, self-contained rule
+    definitions - a child tag's own rule logic is not inherited from its parent. But Asset Criticality
+    Score is the specific exception - it cascades down the hierarchy. If you set Criticality = 5 on a
+    parent “Production” tag, child tags like “Production &gt; Payment-Servers” inherit that value unless
+    explicitly overridden. This exception exists because criticality is meant to reflect business
+    importance consistently across an entire branch of your asset hierarchy.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading</span>
+    <div class="res-item">
+      <span class="badge doc">Docs</span>
+      <a href="https://docs.qualys.com/en/vm/latest/host_assets/tags_asset_tagging.htm" target="_blank" rel="noopener">Get Started with Asset Tagging</a>
+      <div class="note">Hands-on steps for building QQL-based dynamic tags, including the IP Address in Range(s) rule type.</div>
+    </div>
+    <div class="res-item">
+      <span class="badge doc">Docs</span>
+      <a href="https://docs.qualys.com/en/csam/latest/search_tips/tag_rules.htm" target="_blank" rel="noopener">Search Tokens for Tag Rules</a>
+      <div class="note">Reference for the QQL operators and tokens usable inside a dynamic tag rule.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="topic" id="s4">
+  <div class="section-head"><span class="num">04</span><h2>Qualys TruRisk</h2></div>
+
+  <p class="lede">TruRisk is Qualys's risk-based vulnerability prioritization model. It places raw
+  vulnerability findings into the context of business impact, rather than ranking purely by technical
+  severity.</p>
+
+  <div class="formula">TruRisk Score&nbsp; =&nbsp; Qualys Severity Level&nbsp; +&nbsp; Asset Criticality Score</div>
+
+  <div class="strip cols-3">
+    <div class="strip-card accent-rose">
+      <span class="step">Technical</span>
+      <span class="title">Severity Level</span>
+      <span class="sub">Technical risk of the CVE</span>
+    </div>
+    <div class="strip-card accent-amber">
+      <span class="step">Business</span>
+      <span class="title">Asset Criticality</span>
+      <span class="sub">Business importance (1–5)</span>
+    </div>
+    <div class="strip-card accent-sage">
+      <span class="step">Combined</span>
+      <span class="title">TruRisk Score</span>
+      <span class="sub">Real-world remediation priority</span>
+    </div>
+  </div>
+
+  <p>Criticality is set by assigning an <b>Asset Tag with a Criticality Score (1–5)</b> to an asset - e.g.,
+  set Criticality = 5 for newly onboarded servers running a critical application, ensuring they are
+  prioritized appropriately. There is no manually-editable “riskScore” or “detection score” field -
+  Criticality is set exclusively through tagging.</p>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>The mental model: <b>Severity tells you how bad the vulnerability is technically. Criticality tells
+    you how much you'd care if that asset got compromised.</b></p>
+    <p>A critical RCE (severity 5) on a throwaway test VM (criticality 1) represents very different
+    real-world risk than the same RCE on a production payment gateway (criticality 5). TruRisk combines
+    these so remediation teams triage by actual business risk, not raw CVSS score alone. This reflects the
+    broader philosophy behind risk-based vulnerability management - moving away from “patch everything
+    rated critical” (unsustainable at scale) toward “patch what's critical <i>and</i> matters to the
+    business.”</p>
+    <p><b>Practical takeaway:</b> Asset Criticality is a lever you directly control via tagging - it's how
+    you tell Qualys “this group of assets matters more,” and that assignment reshapes what floats to the
+    top of every remediation queue downstream.</p>
+  </div>
+
+  <div class="callout added">
+    <span class="label">Added in this revision</span>
+    <p>Under the hood, TruRisk actually layers two published scores rather than one flat number - the
+    <b>Qualys Vulnerability Score (QVS)</b>, computed per CVE from threat and exploit intelligence (active
+    exploitation, weaponized exploit code, presence in CISA's Known Exploited Vulnerabilities catalog,
+    etc.), and the <b>Qualys Detection Score (QDS)</b>, which applies QVS at the QID level and factors in
+    any compensating controls on the asset. The simplified Severity + Criticality formula above is the
+    right mental model for the exam and for day-to-day prioritization; QVS/QDS is the deeper mechanism
+    behind the “Severity” term if you want to go further.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading &amp; video</span>
+    <div class="res-item">
+      <span class="badge video">Video</span>
+      <a href="https://www.youtube.com/watch?v=ky-rCarynAg" target="_blank" rel="noopener">Implement Risk-Based Vulnerability Management with Qualys TruRisk</a>
+      <div class="note">Official Workshop Wednesday session walking through operationalizing TruRisk end to end.</div>
+    </div>
+    <div class="res-item">
+      <span class="badge blog">Blog</span>
+      <a href="https://blog.qualys.com/product-tech/2022/12/12/operationalizing-qualys-vmdr-with-qualys-trurisk-part-1" target="_blank" rel="noopener">Implement Risk-Based Vulnerability Management with Qualys TruRisk, Part 1</a>
+      <div class="note">Plain-language introduction to why TruRisk exists and how it differs from CVSS-only prioritization.</div>
+    </div>
+    <div class="res-item">
+      <span class="badge blog">Blog</span>
+      <a href="https://blog.qualys.com/qualys-insights/2022/10/10/in-depth-look-into-data-driven-science-behind-qualys-trurisk" target="_blank" rel="noopener">In-Depth Look into the Data Science Behind Qualys TruRisk</a>
+      <div class="note">Covers QVS and QDS - the scoring layers referenced in the added explanation above.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="topic" id="s5">
+  <div class="section-head"><span class="num">05</span><h2>Scan Accuracy &amp; Authentication</h2></div>
+
+  <p class="lede">Two levers together maximize vulnerability coverage while minimizing false positives:</p>
+  <ul class="list">
+    <li><b>Complete Vulnerability Check</b> (Option Profile setting) - scans against the full QID library
+    rather than a limited subset.</li>
+    <li><b>Authenticated scanning</b> - the scanner logs into the host and inspects it internally (actual
+    package versions, configs) instead of inferring findings remotely. On Unix hosts, this often requires
+    <b>Root Delegation</b> in the Authentication Record so the scan account can escalate privileges for a
+    complete, accurate read.</li>
+  </ul>
+
+  <div class="callout note">
+    <span class="label">Ongoing monitoring</span>
+    <p>Track authentication failures continuously using the <b>Subscription Health Dashboard</b> - this is
+    the purpose-built view for authentication status trends over time.</p>
+  </div>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p><b>Unauthenticated scanning</b> is like assessing a house by looking through the windows - you can
+    see some things, but you're guessing about what's inside based on external clues (banner grabbing,
+    response behavior). This produces both false positives (assuming a vulnerable version because of an
+    ambiguous banner) and false negatives (missing things not visible externally).</p>
+    <p><b>Authenticated scanning</b> means the scanner actually logs in and reads system state directly -
+    exact package versions, patch levels, configuration files - which is dramatically more accurate. On
+    Unix/Linux hosts, many of these checks require elevated privileges to read protected files, which is
+    why <b>Root Delegation</b> matters: it lets a non-root scanning account temporarily escalate (via
+    <code>sudo</code> / <code>su</code> / <code>pbrun</code>, etc.) just for the scan, without granting that
+    account permanent root access day-to-day - a textbook least-privilege design.</p>
+    <p><b>Complete vulnerability checks</b> ensure the scan tests against the entire QID signature database
+    rather than a narrowed subset, so nothing gets silently skipped due to profile configuration.</p>
+  </div>
+
+  <div class="callout added">
+    <span class="label">Added in this revision</span>
+    <p>Authenticated and unauthenticated results for the <i>same host</i> don't automatically merge into one
+    asset record just because scan accuracy improved - that consolidation step is the
+    Agent/Unauthenticated Correlation ID mechanism covered in the resource link below and in Section 9.
+    It's worth knowing both concepts are related but distinct: authentication improves what a single scan
+    finds; correlation/merging controls whether multiple data sources land on one asset record or several.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading</span>
+    <div class="res-item">
+      <span class="badge blog">Blog</span>
+      <a href="https://blog.qualys.com/product-tech/2021/01/21/unified-vulnerability-view-of-unauthenticated-and-agent-scans" target="_blank" rel="noopener">Unified Vulnerability View of Unauthenticated and Agent Scans</a>
+      <div class="note">The real, current documentation of how unauthenticated scan data, authenticated scan data, and Agent data get correlated and merged - replaces the broken video reference from the previous edition.</div>
+    </div>
+    <div class="res-item">
+      <span class="badge doc">Docs</span>
+      <a href="https://docs.qualys.com/en/vm/latest/scans/vm_scans_lp.htm" target="_blank" rel="noopener">Scan for Vulnerabilities</a>
+      <div class="note">Official documentation - step-by-step reference for scanners, authentication records, and option profiles.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="topic" id="s6">
+  <div class="section-head"><span class="num">06</span><h2>VMDR Remediation Workflow</h2></div>
+
+  <div class="strip cols-4">
+    <div class="strip-card accent-navy"><span class="step">Step 1</span><span class="title">Detect</span><span class="sub">Scan / Agent / Passive</span></div>
+    <div class="strip-card accent-navy"><span class="step">Step 2</span><span class="title">Prioritize</span><span class="sub">TruRisk / Threat Feed</span></div>
+    <div class="strip-card accent-navy"><span class="step">Step 3</span><span class="title">Patch</span><span class="sub">Patch Mgmt / Deploy</span></div>
+    <div class="strip-card accent-navy"><span class="step">Step 4</span><span class="title">Verify</span><span class="sub">Re-scan / Dashboard</span></div>
+  </div>
+
+  <p>For an always-current, low-effort prioritized patch list, configure a <b>Prioritization Report</b> and
+  export the results to a <b>dashboard widget</b> - this stays live/updated automatically rather than
+  requiring manual re-runs.</p>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>This is the operational loop VMDR is built around: Detect → Prioritize → Patch → Verify.</p>
+    <p>The subtlety worth internalizing: prioritization isn't a one-time report - vulnerability landscapes
+    shift constantly as new CVEs emerge, threat intel updates, and new assets appear. That's exactly why
+    exporting a Prioritization Report to a dashboard widget matters - a static report is a snapshot frozen
+    at generation time; a dashboard widget re-queries continuously and stays current automatically, so
+    remediation teams are always working off live data rather than a report that was accurate three weeks
+    ago.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading &amp; video</span>
+    <div class="res-item">
+      <span class="badge video">Video</span>
+      <a href="https://www.youtube.com/watch?v=740nGAtzXC0" target="_blank" rel="noopener">Qualys VMDR® Deep-Dive Demo (official)</a>
+      <div class="note">Covers the full Detect → Prioritize → Patch → Verify loop in one continuous demo.</div>
+    </div>
+    <div class="res-item">
+      <span class="badge video">Video</span>
+      <a href="https://www.youtube.com/playlist?list=PL86wiCAX5vmQIninZod7FzuGBWVbb0vFv" target="_blank" rel="noopener">Qualys Vulnerability Management – Deep Dive (playlist)</a>
+      <div class="note">Structured, hands-on training series covering VMDR end to end, including patch and remediation workflow.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="topic" id="s7">
+  <div class="section-head"><span class="num">07</span><h2>Role-Based Access Control (RBAC)</h2></div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Role</th><th>Primary capability</th></tr></thead>
+      <tbody>
+        <tr><td>Manager / Business Unit Manager</td><td>Full admin; only roles that can add new scannable host assets</td></tr>
+        <tr><td>Scanner</td><td>Launch/initiate scans and read the resulting reports</td></tr>
+        <tr><td>Remediation</td><td>Manage remediation tickets/workflow</td></tr>
+        <tr><td>Reader</td><td>View-only access</td></tr>
+        <tr><td>Auditor</td><td>Compliance/policy-focused auditing</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Dashboard visibility per role</span>
+    <p>Create dashboards as a Manager, then use <b>Tag-based scoping</b> to control which users see which
+    dashboard - this maps cleanly to job-role separation, unlike Business Unit assignment (too broad) or
+    per-user self-service dashboards (unmanageable).</p>
+  </div>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>The role model separates <i>who can change the environment</i> from <i>who can act within it</i>.</p>
+    <p>Manager holds authority to define what's in scope - adding assets, configuring the subscription
+    structure - essentially environment-level control. Scanner, Remediation, Reader, and Auditor all
+    operate within whatever the Manager has already set up, each with a narrower, job-specific lens:
+    running scans, resolving tickets, viewing only, or checking compliance.</p>
+    <p>Tag-based dashboard scoping matters because it lets one Manager centrally build all dashboards once,
+    then reuse the same tagging system (Section 3) to control visibility - instead of manually maintaining
+    separate dashboard sets per team, which doesn't scale as the organization grows.</p>
+  </div>
+
+  <div class="callout added">
+    <span class="label">Added in this revision</span>
+    <p>Qualys's current documentation also lists a fifth commonly-cited role, <b>Unit Manager</b> (scoped
+    Manager-equivalent authority within one Business Unit rather than the whole subscription), and a
+    <b>Contact</b> role used for notification-only recipients with no console access. Worth knowing these
+    exist if you see them referenced in the live console, even though the five roles in the table above are
+    the ones most exam material focuses on.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading &amp; video</span>
+    <div class="res-item">
+      <span class="badge video">Video</span>
+      <a href="https://www.youtube.com/watch?v=-0VcA_yQv_k" target="_blank" rel="noopener">User Management - Qualys user roles, accounts &amp; permissions</a>
+      <div class="note">Tutorial walking through creating/modifying user accounts and assigning roles in the Qualys console.</div>
+    </div>
+    <div class="res-item">
+      <span class="badge doc">Docs</span>
+      <a href="https://qualysguard.qg2.apps.qualys.com/portal-help/en/admin/user/manage_users.htm" target="_blank" rel="noopener">Qualys Users FAQ</a>
+      <div class="note">Official documentation - reference for roles vs. scope, and how permissions attach to business objects.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="topic" id="s8">
+  <div class="section-head"><span class="num">08</span><h2>Asset Decommissioning &amp; Data Hygiene</h2></div>
+
+  <div class="strip cols-3">
+    <div class="strip-card accent-rose"><span class="step">State</span><span class="title">Asset Decommissioned</span><span class="sub">IP will be reused</span></div>
+    <div class="strip-card accent-amber"><span class="step">Required action</span><span class="title">Purge Vulnerability History</span><span class="sub">Manual step, per asset</span></div>
+    <div class="strip-card accent-sage"><span class="step">Result</span><span class="title">Clean Record</span><span class="sub">Accurate posture &amp; reports</span></div>
+  </div>
+
+  <p>IP addresses can and will be reused by new devices. If old vulnerability history isn't purged, the new
+  device inherits stale/incorrect data, which:</p>
+  <ul class="list tight">
+    <li>Decreases accuracy in dashboards and reports</li>
+    <li>Makes the reported security posture of the environment inaccurate</li>
+  </ul>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>This connects directly back to IP tracking (Section 2). If Asset A (decommissioned) was IP-tracked
+    at, say, 10.0.0.55, and a new Asset B is later assigned that same address, Qualys - without intervention
+    - may conflate B's scan results with A's historical vulnerability data. This corrupts:</p>
+    <ul class="list">
+      <li><b>Trend reporting</b> - it looks like Asset B has had these vulnerabilities for months when it
+      hasn't</li>
+      <li><b>TruRisk scoring</b> - stale, possibly already-resolved vulnerabilities inflate current risk
+      calculations</li>
+      <li><b>Overall posture accuracy</b> - you're counting risk from assets/findings that no longer
+      represent reality</li>
+    </ul>
+    <p>Purging vulnerability history at decommission time breaks that false continuity, so the new asset
+    starts with a clean, accurate slate.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading</span>
+    <div class="res-item">
+      <span class="badge blog">Blog</span>
+      <a href="https://blog.qualys.com/product-tech/2021/01/21/unified-vulnerability-view-of-unauthenticated-and-agent-scans" target="_blank" rel="noopener">Unified Vulnerability View of Unauthenticated and Agent Scans</a>
+      <div class="note">Covers the correlation-ID mechanics that determine whether new scan data merges with, or replaces, existing asset history - directly relevant to why purge/decommission hygiene matters.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="topic" id="s9">
+  <div class="section-head"><span class="num">09</span><h2>Unified View</h2></div>
+
+  <div class="strip cols-3">
+    <div class="strip-card accent-navy"><span class="step">Source</span><span class="title">Scan Data</span></div>
+    <div class="strip-card accent-navy"><span class="step">Source</span><span class="title">Agent Data</span></div>
+    <div class="strip-card accent-sage"><span class="step">Merged</span><span class="title">Unified View</span><span class="sub">Single asset record</span></div>
+  </div>
+
+  <p>Unified View merges scan-based and agent-based findings for the same asset into one consolidated
+  record. It does not, by itself, reduce Potential vulnerability counts, TruRisk score, or false positives
+  - its purpose is purely data consolidation across sensor types.</p>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>Without Unified View, a single physical or logical asset scanned both by a network scanner and a
+    Cloud Agent could appear as two separate asset records in Qualys - fragmenting visibility and forcing
+    you to manually correlate “is this actually the same box?” Unified View merges these into one record,
+    combining findings from both perspectives (remote + local) so you get a single authoritative, complete
+    picture per asset instead of duplicated, partial views.</p>
+  </div>
+
+  <div class="callout added">
+    <span class="label">Added in this revision - how the merge actually works</span>
+    <p>The mechanism is the <b>Agent Correlation Identifier</b>. When you enable Agent Scan Merge in a
+    Configuration Profile, an unauthenticated network scan can pick up the same correlation ID the Cloud
+    Agent already reports, and Qualys uses that ID to merge the two result sets into a single asset record
+    instead of creating a duplicate. A related setting, <b>Agentless Identifier</b>, does the equivalent
+    correlation for authenticated scans. In short: correlation ID is what makes the merge in the diagram
+    above actually happen, rather than being something Qualys infers purely from IP or hostname.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading</span>
+    <div class="res-item">
+      <span class="badge blog">Blog</span>
+      <a href="https://blog.qualys.com/product-tech/2021/01/21/unified-vulnerability-view-of-unauthenticated-and-agent-scans" target="_blank" rel="noopener">Unified Vulnerability View of Unauthenticated and Agent Scans</a>
+      <div class="note">The authoritative source on this feature: explains Agent Scan Merge, the Correlation Identifier, and Agentless Identifier in detail with console screenshots. Directly replaces the broken video reference from the previous edition.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="topic" id="s10">
+  <div class="section-head"><span class="num">10</span><h2>Host “Dead” Status Troubleshooting</h2></div>
+
+  <p class="lede">Qualys marks a host as <b>Dead</b> when the scan engine receives no response on any port
+  it probed during host discovery.</p>
+
+  <h3 class="subhead">Common root cause</h3>
+  <p>The Option Profile's configured TCP/UDP port list doesn't include the ports the live asset is actually
+  using - the scanner gets no response and incorrectly flags the host as dead, even though it is up and
+  running.</p>
+
+  <h3 class="subhead">Fix</h3>
+  <p>Update the scan Option Profile to probe the correct TCP and UDP ports that the asset uses. Asset
+  Groups, Tags, and Threat Intelligence settings have no effect on host-alive detection.</p>
+
+  <div class="callout deep">
+    <span class="label">Deeper understanding</span>
+    <p>Qualys determines alive-vs-dead during the <b>host discovery</b> phase of a scan, based on whether
+    any probed port responds. If your Option Profile's port list doesn't include the ports the host is
+    actually listening on - for example, it only checks common ports 80/443, but this application server
+    listens exclusively on 8443 - the scanner gets silence on every port it tried and concludes the host is
+    unreachable, even though it's fully operational. Correcting the port list to match reality is the
+    direct fix; no amount of tagging, grouping, or threat intelligence configuration can compensate for a
+    discovery-phase port mismatch.</p>
+  </div>
+
+  <div class="callout added">
+    <span class="label">Added in this revision</span>
+    <p>Before assuming a port-list mismatch, it's worth ruling out two other common causes of a false Dead
+    status: (1) a host-based firewall or security group blocking the scanner appliance's source IP
+    specifically, even though the port list is correct, and (2) ICMP being disabled where the Option
+    Profile relies on a ping response as part of discovery. Both produce the same symptom - silence on
+    every probe - but neither is fixed by editing the port list, so it's worth checking scanner-to-host
+    reachability directly (e.g., a manual connection test from the scanner appliance) if a port-list
+    correction doesn't resolve it.</p>
+  </div>
+
+  <div class="resources">
+    <span class="label">Verified further reading</span>
+    <div class="res-item">
+      <span class="badge doc">Docs</span>
+      <a href="https://docs.qualys.com/en/vm/latest/scans/vm_scans_lp.htm" target="_blank" rel="noopener">Scan for Vulnerabilities</a>
+      <div class="note">Official documentation covering scanners, option profiles, and discovery/host-alive behavior.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Qualys VMDR Reference · Revision 2 - links verified against live
+  search results at time of writing. Qualys product screens and terminology change over time; always
+  cross-check exact menu paths against the current console.
+  <div style="margin-top: 1rem; text-align: left;">T Sreesha</div>
+</footer>
+
+<a href="#top" class="totop" id="totop" aria-label="Back to top">↑</a>
+
+<script>
+  const totop = document.getElementById('totop');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 700) totop.classList.add('show');
+    else totop.classList.remove('show');
+  });
+</script>
+
+</body>
+</html>
